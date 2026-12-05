@@ -1,0 +1,40 @@
+{
+  "name": "workbuddy-desktop",
+  "version": "1.1.2",
+  "description": "WorkBuddy 账号池 Windows 桌面端：内嵌面板、多账号调度、余额与限流告警",
+  "main": "main.js",
+  "author": "workbuddy-desktop",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win --x64",
+    "dist:portable": "electron-builder --win portable --x64"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.workbuddy.desktop",
+    "productName": "WorkBuddy Desktop",
+    "directories": { "output": "dist", "buildResources": "assets" },
+    "files": ["main.js", "preload.js", "src/**/*", "renderer/**/*", "assets/**/*"],
+    "extraResources": [{ "from": "runtime/", "to": ".", "filter": ["wb2api.exe"] }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "WorkBuddy Desktop"
+    }
+  }
+}

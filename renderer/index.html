@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>WorkBuddy Desktop</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">WB</div>
+      <div>
+        <div class="brand-name">WorkBuddy</div>
+        <div class="brand-sub">Desktop</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-tab="overview">
+        <span class="ico">◉</span>概览
+      </button>
+      <button class="nav-item" data-tab="accounts">
+        <span class="ico">▤</span>账号池
+      </button>
+      <button class="nav-item" data-tab="alerts">
+        <span class="ico">◔</span>告警
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <span class="ico">⚙</span>设置
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="gw clickable" id="gwState" title="点击启动或重启网关">
+        <span class="dot" id="gwDot"></span>
+        <span id="gwText">网关未启动</span>
+      </div>
+      <button class="btn ghost sm" id="btnOpenPanel">打开完整面板 ↗</button>
+      <div class="ver" id="ver"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="pool">
+        <div class="pool-num" id="poolHealthy">–</div>
+        <div class="pool-lbl">可用账号 <span id="poolTotal">/ –</span></div>
+      </div>
+      <div class="top-actions">
+        <span class="last-update" id="lastUpdate">尚未刷新</span>
+        <span class="top-msg" id="toastMsg"></span>
+        <button class="btn ghost" id="btnRefresh">立即刷新</button>
+        <button class="btn ghost" id="btnCheckinAll">全部签到</button>
+        <button class="btn ghost" id="btnBalanceAll">刷新余额</button>
+        <button class="btn primary" id="btnAdd">＋ 添加账号</button>
+      </div>
+    </header>
+
+    <!-- 概览 -->
+    <section class="tab active" id="tab-overview">
+      <div class="cards">
+        <div class="card">
+          <div class="card-lbl">总积分</div>
+          <div class="card-val" id="kpiCredits">–</div>
+          <div class="card-sub" id="kpiCreditsSub">所有账号合计</div>
+        </div>
+        <div class="card">
+          <div class="card-lbl">今日事件</div>
+          <div class="card-val" id="kpiEvents">0</div>
+          <div class="card-sub" id="kpiEventsSub">含被静默合并的</div>
+        </div>
+        <div class="card">
+          <div class="card-lbl">冷却 / 禁用</div>
+          <div class="card-val" id="kpiCooling">0</div>
+          <div class="card-sub">正在影响选号</div>
+        </div>
+        <div class="card">
+          <div class="card-lbl">邮件通道</div>
+          <div class="card-val sm" id="kpiMail">未配置</div>
+          <div class="card-sub" id="kpiMailSub">SMTP 状态</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>账号状态</h2>
+          <span class="hint" id="statusHint"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>账号</th><th class="r">积分</th><th class="r">额度</th><th>状态</th><th>域</th><th>最近成功</th>
+              </tr>
+            </thead>
+            <tbody id="accountRows">
+              <tr><td colspan="6" class="empty">正在读取…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>事件时间线</h2>
+          <span class="hint">按静默期去重后的通知记录</span>
+        </div>
+        <div id="timeline" class="timeline">
+          <div class="empty">暂无事件</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 账号池 -->
+    <section class="tab" id="tab-accounts">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>账号池</h2>
+          <span class="hint">卡片底部可单独签到 / 查余额</span>
+        </div>
+        <div id="accountCards" class="acct-grid">
+          <div class="empty">暂无账号，点「添加账号」用官方授权流程登录。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 告警 -->
+    <section class="tab" id="tab-alerts">
+      <div class="panel">
+        <div class="panel-head"><h2>判定阈值</h2></div>
+        <div class="form grid3">
+          <label>低积分阈值
+            <input type="number" id="fLowCredit" min="0" step="10" />
+            <span class="tip">剩余积分低于此值时告警</span>
+          </label>
+          <label>耗尽预测窗口
+            <input type="number" id="fEtaHours" min="1" step="1" />
+            <span class="tip">按消耗速率预测，剩余可用小时低于此值时提前告警</span>
+          </label>
+          <label>消耗速率采样窗口
+            <input type="number" id="fBurnWindow" min="1" step="1" />
+            <span class="tip">小时。窗口太短斜率不稳，太长会忽略突发</span>
+          </label>
+          <label>可用账号占比告警线
+            <input type="number" id="fRatio" min="0.05" max="1" step="0.05" />
+            <span class="tip">可用/总数低于此比例时提示，0.34 = 三分之一</span>
+          </label>
+          <label>普通事件静默期
+            <input type="number" id="fSilence" min="1" step="1" />
+            <span class="tip">分钟。同类事件在该时间内只发一次</span>
+          </label>
+          <label>严重事件静默期
+            <input type="number" id="fSilenceCritical" min="1" step="1" />
+            <span class="tip">分钟。全池不可用、授权失效这类</span>
+          </label>
+          <label>轮询间隔
+            <input type="number" id="fPoll" min="5" step="5" />
+            <span class="tip">秒。越短越灵敏，越费 CPU</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>通知通道</h2></div>
+        <div class="form">
+          <label class="switch-row">
+            <input type="checkbox" id="cDesktop" />
+            <span>Windows 桌面通知</span>
+            <span class="tip">右下角 toast，点击打开控制台</span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="cMail" />
+            <span>邮件</span>
+            <span class="tip">需要先在下面配置 SMTP</span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="cEnabled" />
+            <span>启用告警</span>
+            <span class="tip">关闭后只记录时间线，不推送</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>SMTP 邮件</h2>
+          <span class="hint" id="smtpHint"></span>
+        </div>
+        <div class="form grid2">
+          <label>服务器
+            <input type="text" id="sHost" placeholder="smtp.qq.com" />
+          </label>
+          <label>端口
+            <input type="number" id="sPort" placeholder="465" />
+          </label>
+          <label>用户名
+            <input type="text" id="sUser" placeholder="you@qq.com" />
+          </label>
+          <label>密码 / 授权码
+            <input type="password" id="sPass" placeholder="留空则不修改" />
+          </label>
+          <label>发件人
+            <input type="text" id="sFrom" placeholder="you@qq.com" />
+          </label>
+          <label>收件人
+            <input type="text" id="sTo" placeholder="a@x.com, b@y.com" />
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="sSecure" />
+            <span>SSL / TLS（465 端口勾选，587 不勾）</span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="sEnabled" />
+            <span>启用 SMTP</span>
+          </label>
+        </div>
+        <div class="row end">
+          <button class="btn ghost sm" id="btnVerify">验证连接</button>
+          <button class="btn ghost sm" id="btnTestMail">发送测试邮件</button>
+          <button class="btn ghost sm" id="btnReport">立即发日报</button>
+          <button class="btn primary" id="btnSaveAlerts">保存配置</button>
+        </div>
+        <div class="inline-msg" id="mailMsg"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>日报</h2></div>
+        <div class="form">
+          <label class="switch-row">
+            <input type="checkbox" id="dEnabled" />
+            <span>每日发送运行日报</span>
+          </label>
+          <label>发送时间
+            <input type="number" id="dHour" min="0" max="23" />
+            <span class="tip">时（0–23，本地时间）</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="tab" id="tab-settings">
+      <div class="panel">
+        <div class="panel-head"><h2>运行</h2></div>
+        <div class="form">
+          <label>网关端口
+            <input type="number" id="pPort" min="1024" max="65535" />
+            <span class="tip">默认 7863，被占用时改这里</span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="pAutoStart" />
+            <span>启动程序时自动拉起网关</span>
+          </label>
+          <label class="switch-row">
+            <input type="checkbox" id="pMinimize" />
+            <span>关闭窗口时最小化到托盘</span>
+          </label>
+        </div>
+        <div class="row end">
+          <button class="btn ghost sm" id="btnRestart">重启网关</button>
+          <button class="btn primary" id="btnSaveSettings">保存</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>路径</h2></div>
+        <div class="form">
+          <label>数据目录
+            <div class="input-group">
+              <input type="text" id="pDataDir" readonly />
+              <button class="btn ghost sm" id="btnPickDir">浏览…</button>
+            </div>
+            <span class="tip">账号凭证、配置、日志都在这里。更换后会自动迁移原数据并重启程序</span>
+          </label>
+          <label>网关程序
+            <div class="input-group">
+              <input type="text" id="pSidecar" readonly />
+              <button class="btn ghost sm" id="btnPickExe">浏览…</button>
+            </div>
+            <span class="tip">wb2api.exe 的位置，可放到任意目录。留空则使用程序内置版本</span>
+          </label>
+        </div>
+        <div class="kv" style="margin-top:10px;">
+          <div class="k">运行目录</div><div class="v mono" id="pRuntime">–</div>
+          <div class="k">版本</div><div class="v" id="pVersion">–</div>
+        </div>
+        <div class="row end">
+          <button class="btn ghost sm" id="btnGetExe">下载网关程序 ↗</button>
+          <button class="btn ghost sm" id="btnOpenData">打开数据目录</button>
+          <button class="btn primary" id="btnSavePaths">应用路径</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>网关日志</h2></div>
+        <pre class="logbox" id="logbox"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

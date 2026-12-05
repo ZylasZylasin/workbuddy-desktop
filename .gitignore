@@ -1,0 +1,5 @@
+node_modules/
+dist/
+runtime/wb2api.exe
+*.log
+.DS_Store

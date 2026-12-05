@@ -1,0 +1,50 @@
+name: build-windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装依赖
+        run: npm install
+
+      - name: 单元测试
+        run: npm test
+
+      - name: 拉取上游网关 wb2api.exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/linguo2625469/workbuddy2api-panel/releases/latest" `
+                 -Headers @{ 'User-Agent' = 'workbuddy-desktop-ci' }
+          $asset = $rel.assets | Where-Object { $_.name -like '*-windows-amd64.zip' } | Select-Object -First 1
+          if (-not $asset) { throw '未找到 windows-amd64 资产' }
+          Write-Host "下载 $($asset.name) ($([math]::Round($asset.size/1MB,1)) MB)"
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile wb.zip
+          Expand-Archive -Path wb.zip -DestinationPath wbtmp -Force
+          $exe = Get-ChildItem wbtmp -Filter wb2api.exe -Recurse | Select-Object -First 1
+          if (-not $exe) { throw '压缩包里没有 wb2api.exe' }
+          New-Item -ItemType Directory -Force -Path runtime | Out-Null
+          Copy-Item $exe.FullName runtime\wb2api.exe
+          Write-Host "已放入 runtime\wb2api.exe ($([math]::Round($exe.Length/1MB,1)) MB)"
+
+      - name: 打包
+        run: npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WorkBuddy-Desktop-${{ github.run_number }}
+          path: |
+            dist/*.exe
+          retention-days: 30
