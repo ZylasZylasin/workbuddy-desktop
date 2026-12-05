@@ -34,7 +34,7 @@ async function init() {
   $('pDataDir').value = S.info.dataDir || '';
   $('pSidecar').value = S.info.sidecar || '';
   $('pRuntime').textContent = S.info.runtimeDir || '—';
-  $('pVersion').textContent = `v${S.info.version} · ${S.info.platform}`;
+  $('pVersion').textContent = `WorkBuddy Desktop v${S.info.version} · Zylas · ${S.info.platform}`;
 
   fillSettings();
   renderTimeline();

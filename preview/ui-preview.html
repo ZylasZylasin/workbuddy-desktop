@@ -34,7 +34,7 @@
     <div class="side-foot">
       <div class="gw" id="gwState"><span class="dot ok" id="gwDot"></span><span id="gwText">网关运行中</span></div>
       <button class="btn ghost sm" id="btnOpenPanel">打开完整面板 ↗</button>
-      <div class="ver" id="ver">v1.0.0</div>
+      <div class="ver" id="ver">v1.1.2</div>
     </div>
   </aside>
 
@@ -212,13 +212,13 @@ const settings = {
   alerts: { enabled: true, lowCreditThreshold: 100, etaHours: 12, lowHealthyRatio: 0.34,
             burnWindowHours: 6, silenceMinutes: 30, criticalSilenceMinutes: 5, pollSeconds: 15 },
   dailyReport: { enabled: true, hour: 9, minute: 0 },
-  smtp: { enabled: true, host: 'smtp.qq.com', port: 465, secure: true, user: 'me@qq.com',
-          from: 'me@qq.com', to: 'me@qq.com', hasPassword: true },
+  smtp: { enabled: true, host: 'smtp.qq.com', port: 465, secure: true, user: 'user@example.com',
+          from: 'user@example.com', to: 'user@example.com', hasPassword: true },
   channels: { mail: true, desktop: true },
 };
 
 window.wbapi = {
-  info: async () => ({ version: '1.0.0', runtimeDir: 'C:\\Users\\you\\AppData\\Roaming\\WorkBuddy Desktop\\runtime',
+  info: async () => ({ version: '1.1.2', runtimeDir: 'C:\\Users\\you\\AppData\\Roaming\\WorkBuddy Desktop\\runtime',
                        dataDir: 'C:\\Users\\you\\AppData\\Roaming\\WorkBuddy Desktop',
                        sidecar: 'C:\\Program Files\\WorkBuddy Desktop\\resources\\wb2api.exe', platform: 'win32' }),
   getSettings: async () => settings,
@@ -258,5 +258,8 @@ if (tab) {
   if (btn) setTimeout(() => btn.click(), 60);
 }
 </script>
+  <footer class="site-footer">
+    作者：Zylas ｜ GitHub：<a href="https://github.com/ZylasZylasin" target="_blank" rel="noopener">https://github.com/ZylasZylasin</a> ｜ 个人站：<a href="https://www.zzoppi.top" target="_blank" rel="noopener">https://www.zzoppi.top</a>
+  </footer>
 </body>
 </html>

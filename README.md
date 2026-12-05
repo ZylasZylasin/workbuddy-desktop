@@ -1,3 +1,5 @@
+> 作者：Zylas ｜ GitHub：https://github.com/ZylasZylasin ｜ 个人站：https://www.zzoppi.top
+
 # WorkBuddy Desktop
 
 把 [workbuddy2api-panel](https://github.com/linguo2625469/workbuddy2api-panel) 的网关能力包成一个 Windows 桌面程序：双击即用，账号在程序内登录，多账号自动调度，限流 / 余额不足 / 授权失效自动换号并推送到邮箱。
@@ -22,11 +24,19 @@
 
 ## 安装
 
-**安装包（推荐）**：双击 `WorkBuddy-Desktop-Setup-1.1.2.exe`，装到 `%LOCALAPPDATA%\Programs\WorkBuddy Desktop`，不需要管理员权限，装完桌面和开始菜单都有快捷方式。
+本项目在 Releases 提供三个分发物，按你的需要下载：
 
-**免安装版**：解压 `WorkBuddy-Desktop-1.1.2-portable.zip`，双击里面的 `WorkBuddy Desktop.exe`。
+| 分发物 | 文件名 | 适合谁 |
+|---|---|---|
+| **安装版（推荐）** | `WorkBuddy-Desktop-Setup-1.1.2.exe`，或规范包 `workbuddy-desktop-setup-1.1.2-windows-x64.zip` | 想要开始菜单 / 桌面快捷方式、可卸载的普通用户 |
+| **免安装版** | `workbuddy-desktop-1.1.2-windows-x64.zip` | 不想写入系统、解压即用的用户 |
+| **源码包** | `workbuddy-desktop-repo-1.1.2.zip` | 想改代码、自己构建或 Push 的开发者 |
 
-两种方式都**已内置网关**（由上游 v1.13.0 源码交叉编译的 `wb2api.exe`），不需要另装 Node，也不要去 Releases 下二进制。首次启动会在 `%APPDATA%\workbuddy-desktop\runtime\` 自动生成 `config.json`（含随机 `api_key`）和账号目录。
+**安装版**：双击 `WorkBuddy-Desktop-Setup-1.1.2.exe`，装到 `%LOCALAPPDATA%\Programs\WorkBuddy Desktop`，不需要管理员权限，装完桌面和开始菜单都有快捷方式。若下载的是规范包 `workbuddy-desktop-setup-1.1.2-windows-x64.zip`，先解压再双击里面的同名 exe。
+
+**免安装版**：解压 `workbuddy-desktop-1.1.2-windows-x64.zip`，双击顶层目录里的 `WorkBuddy Desktop.exe`，无需安装。
+
+两种运行形态都**已内置网关**（由上游 v1.13.0 源码交叉编译的 `wb2api.exe`），不需要另装 Node，也不要去 Releases 下二进制。首次启动会在 `%APPDATA%\workbuddy-desktop\runtime\` 自动生成 `config.json`（含随机 `api_key`）和账号目录。
 
 ## 从源码构建
 
@@ -166,3 +176,13 @@ test/                    规则与去重单测
 - 本项目是**非官方**客户端，只在你自己的机器上管理**你自己授权**的账号。上游 README 明确：仅限本人授权账号、本机/私有环境测试，并禁止加壳、捆绑卡密、收费分发。**不要分发、不要售卖。**
 - 账号池绕过官方限额本身违反服务条款，存在封号风险。默认并发（`max_in_flight=3`）已经是保守值，不建议调高。
 - `auths/*.json` 是明文 token。别把 `%APPDATA%\WorkBuddy Desktop\runtime` 整个目录同步到网盘或代码仓库。告警邮件正文不含任何凭证。
+
+## 关于作者
+
+作者：Zylas ｜ GitHub：https://github.com/ZylasZylasin ｜ 个人站：https://www.zzoppi.top
+
+- GitHub：[https://github.com/ZylasZylasin](https://github.com/ZylasZylasin)
+- 个人网站：[https://www.zzoppi.top](https://www.zzoppi.top)
+- 联系邮箱：zylas.zzoppi@outlook.com
+
+本项目采用 MIT 许可证，详见 [LICENSE](./LICENSE)。第三方组件声明见 [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)。

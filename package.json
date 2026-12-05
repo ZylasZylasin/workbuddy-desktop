@@ -3,7 +3,7 @@
   "version": "1.1.2",
   "description": "WorkBuddy 账号池 Windows 桌面端：内嵌面板、多账号调度、余额与限流告警",
   "main": "main.js",
-  "author": "workbuddy-desktop",
+  "author": "Zylas (ZylasZylasin)",
   "license": "MIT",
   "private": true,
   "scripts": {
