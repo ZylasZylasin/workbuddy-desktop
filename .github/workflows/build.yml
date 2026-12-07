@@ -21,7 +21,7 @@ jobs:
 
       - name: 单元测试
         shell: bash
-        run: npm test
+        run: node --test test/*.test.js
 
       - name: 拉取上游网关 wb2api.exe
         shell: pwsh
