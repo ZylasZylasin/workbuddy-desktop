@@ -41,7 +41,7 @@ jobs:
           Write-Host "已放入 runtime\wb2api.exe ($([math]::Round($exe.Length/1MB,1)) MB)"
 
       - name: 打包
-        run: npm run dist
+        run: npm run dist -- --publish never
 
       - uses: actions/upload-artifact@v4
         with:
