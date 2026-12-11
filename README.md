@@ -2,6 +2,9 @@
 
 # WorkBuddy Desktop
 
+<p align="center"><img src="docs/images/workbuddy-desktop-ui.webp" width="860" alt="控制台：账号池状态、积分余额与事件时间线"><br><sub>控制台：账号池状态、积分余额与事件时间线</sub></p>
+
+
 把 [workbuddy2api-panel](https://github.com/linguo2625469/workbuddy2api-panel) 的网关能力包成一个 Windows 桌面程序：双击即用，账号在程序内登录，多账号自动调度，限流 / 余额不足 / 授权失效自动换号并推送到邮箱。
 
 > 薄壳思路：**不改上游一行源码**。上游发新版只需替换 `wb2api.exe`，壳无需跟着改。
